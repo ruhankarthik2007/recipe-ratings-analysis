@@ -1,4 +1,4 @@
-# Do Quick Recipes Get Better Ratings?
+# Do Quick Recipes Get Better Ratings than Long Recipes?
 Name: Ruhan Karthik
 
 
