@@ -8,6 +8,14 @@ This is my culminating project for DSC 80 at UCSD
 
 ## Data Cleaning and Exploratory Data Analysis
 
+<iframe
+  src="assets/avg-rating-dist.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
+
+
 ## Assessment of Missingness
 
 ## Hypothesis Testing
