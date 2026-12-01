@@ -199,6 +199,41 @@ This leaves a lot of room for the final model to improve on it, using more featu
 
 ## Final Model
 
+My final model is a **random forest classifier** (100 trees), built in a single scikit-learn `Pipeline` that holds all of the feature transformations and the model. I trained and evaluated it on the **same training and test sets as the baseline** (same split, 80% train and 20% test), so the two models are compared on the same unseen recipes.
+
+**The features.** The final model uses 13 features:
+
+- **The three baseline features:** `minutes`, `n_steps`, and `n_ingredients`.
+- **Seven nutrition columns:** `calories`, `total_fat`, `sugar`, `sodium`, `protein`, `saturated_fat`, and `carbs`. I split these out of the original `nutrition` text column.
+- **The year the recipe was posted** (`year`).
+- **Two engineered features:**
+  - **`steps_per_ingredient`**, the number of steps divided by the number of ingredients. It measures how elaborate a recipe is for its size. A recipe with many steps and few ingredients is fussy to make, while a recipe with many ingredients and few steps is usually an assembly of simple parts, so the ratio says something about how approachable it is that neither count shows on its own.
+  - **`sugar_per_calorie`**, sugar divided by calories plus one (the "plus one" avoids dividing by zero for recipes with no calories, such as drinks). It separates sweet dishes (desserts, baked goods, drinks) from savory ones, which people rate differently, and it does so independent of how large the portion is.
+
+The nutrition columns describe what kind of dish a recipe is, which cooking time and step counts can't, and the posting year captures how long a recipe has had to collect ratings and how the site's ratings changed over time.
+
+I applied a `StandardScaler` to the original columns, but I don't count it as one of my new features: a random forest splits on thresholds, so standardizing doesn't change its predictions. It only keeps those columns in the pipeline alongside the engineered ones.
+
+**The algorithm.** I chose a random forest because the relationships between these features and a perfect rating are unlikely to be straight lines. A forest can capture non-linear effects and interactions, such as a recipe being rated differently depending on its calories and its sugar together, which the logistic regression baseline can't. It is also not thrown off by extreme values (some recipes take weeks, and some have enormous nutrition values), because it splits on thresholds.
+
+**Choosing the hyperparameters.** I tuned two hyperparameters:
+- `max_depth`, the deepest a tree may grow. Deeper trees fit the training data more closely and can overfit.
+- `min_samples_split`, the fewest recipes a node needs before it can be split. Larger values stop trees from fitting tiny groups.
+
+I searched all combinations of `max_depth` in {10, 20, 30, no limit} and `min_samples_split` in {2, 20, 50, 100} with **grid search and 5-fold cross-validation on the training set only**, scored on F1 (the metric I chose for this project). The best combination was **`max_depth` = 30 and `min_samples_split` = 50**. The search then refit that model on the whole training set. The test set was used only once, for the final evaluation.
+
+**Performance.** Here are the results on the unseen test set, next to the baseline:
+
+| Metric | Baseline (test) | Final model (test) | Final model (train) |
+|:--|--:|--:|--:|
+| F1-score | 0.235 | **0.530** | 0.812 |
+| Precision | 0.539 | 0.564 | 0.846 |
+| Recall | 0.150 | **0.499** | 0.780 |
+| Accuracy | 0.515 | 0.560 | 0.825 |
+
+**The final model is an improvement over the baseline.** Its test F1-score more than doubles, from 0.235 to 0.530. Most of the gain is in recall: the baseline found only 15% of the perfect recipes, and the final model finds about 50%, while precision also rises a little (from 0.54 to 0.56) and accuracy goes from 0.52 to 0.56.
+
+**Limits.** The model still isn't strong. Its test accuracy of 0.56 is only a few points above guessing, and it overfits: its F1-score is 0.81 on the training data and 0.53 on the test data. Whether a recipe gets a perfect average rating depends on many things that recipe information doesn't capture, such as the cook, the reviewers, and how many people tried it.
 
 
 ## Fairness Analysis
