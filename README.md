@@ -103,8 +103,24 @@ Compared with long recipes, short recipes have a lower median number of steps (7
 
 ## Assessment of Missingness
 
+### NMAR Analysis
 
-### Missingness results
+The column in this dataset picked with non-trivial missingness is `avg_rating`. It is missing for 2,609 out of the 83,782 recipes (~3.1%), meaning recipes that no one gave a rating.
+
+I believe `avg_rating` is likely **NMAR** (not missing at random). Whether someone leaves a rating could depend on how they felt about the recipe, which is the value that would be missing. For example, a person who found a recipe merely mediocre may not bother to rate it, so recipes that would have received middling ratings are more likely to end up with no rating at all.
+
+To explain the missingness and make it MAR (missing at random), I would want data on how many people viewed, saved, or cooked each recipe. If a recipe has no ratings simply because few people ever saw it, that exposure data would account for the missingness without needing to know what the rating would have been.
+
+### Missingness Dependency
+
+To see what the missingness of `avg_rating` does depend on, I ran two permutation tests with the same setup, using the K-S statistic as the test statistic since both columns are numeric (and I wanted to compare whole distributions, not just means). I used 500 shuffles of the column and a significance level of 0.05.
+
+- **Null hypothesis:** the distribution of the column is the same whether or not `avg_rating` is missing.
+- **Alternative hypothesis:** the distribution of the column is different when `avg_rating` is missing.
+
+**Cooking time (`minutes`).** The observed K-S statistic was about 0.113, and none of the 500 shuffled statistics was as large (the p-value was 0.0). I reject the null hypothesis. The missingness of `avg_rating` depends on cooking time, so it is MAR with respect to `minutes`.
+
+**Protein (`protein`).** The observed K-S statistic was about 0.018, and the p-value was about 0.31, well above 0.05. I fail to reject the null hypothesis, so I found no evidence that the missingness of `avg_rating` depends on protein. This does not prove that it is unrelated to protein, only that this test did not detect a relationship.
 
 <iframe
   src="assets/missingness-minutes.html"
@@ -113,7 +129,9 @@ Compared with long recipes, short recipes have a lower median number of steps (7
   frameborder="0"
 ></iframe>
 
+The plot compares the cooking-time distribution of recipes with a missing `avg_rating` to those without (each scaled to proportions, up to 750 minutes). Recipes with no rating tend to take longer: their median cooking time is 45 minutes versus 35, and the share of recipes with no rating rises from about 2.3% for recipes of 15 minutes or less to about 4.4% for recipes over two hours.
 
+**What this means for my question.** Because longer recipes are more likely to be unrated, the short vs. long comparison of ratings leaves out proportionally more long recipes. If those unrated recipes would have been rated differently, my result about cooking time and ratings could be affected.
 
 ## Hypothesis Testing
 
