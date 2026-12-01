@@ -8,6 +8,20 @@ This is my culminating project for DSC 80 at UCSD
 
 ## Data Cleaning and Exploratory Data Analysis
 
+### Cleaning and Merging
+
+Here are the first few rows of the cleaned DataFrame:
+
+| name                                 |   minutes |   n_steps |   n_ingredients |   calories |   avg_rating |
+|:-------------------------------------|----------:|----------:|----------------:|-----------:|-------------:|
+| 1 brownies in the world    best ever |        40 |        10 |               9 |      138.4 |            4 |
+| 1 in canada chocolate chip cookies   |        45 |        12 |              11 |      595.1 |            5 |
+| 412 broccoli casserole               |        40 |         6 |               9 |      194.8 |            5 |
+| millionaire pound cake               |       120 |         7 |               7 |      878.3 |            5 |
+| 2000 meatloaf                        |        90 |        17 |              13 |      267   |            5 |
+
+
+
 ### Univariate Analysis
 
 <iframe
@@ -54,6 +68,15 @@ This is my culminating project for DSC 80 at UCSD
   height="600"
   frameborder="0"
 ></iframe>
+
+### Interesting Aggregates
+
+Here are the median values of several recipe columns for short (30 minutes or less) and long recipes:
+
+| time_group   |   calories |   minutes |   n_ingredients |   n_steps |
+|:-------------|-----------:|----------:|----------------:|----------:|
+| long         |      355.9 |        60 |              10 |        11 |
+| short        |      245.7 |        20 |               7 |         7 |
 
 ## Hypothesis Testing
 
