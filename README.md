@@ -10,7 +10,7 @@ This is my culminating project for DSC 80 at UCSD
 
 ### Cleaning and Merging
 
-Here are the first few rows of the cleaned DataFrame:
+Here are the first few rows of the cleaned DataFrame (selected columns shown):
 
 | name                                 |   minutes |   n_steps |   n_ingredients |   calories |   avg_rating |
 |:-------------------------------------|----------:|----------:|----------------:|-----------:|-------------:|
