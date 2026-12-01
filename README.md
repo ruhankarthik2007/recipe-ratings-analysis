@@ -71,7 +71,7 @@ Here are the first few rows of the cleaned DataFrame:
 
 ### Interesting Aggregates
 
-Here are the median values of several recipe columns for short (30 minutes or less) and long recipes:
+Here are the median values of a few recipe columns for short (30 minutes or less) and long recipes:
 
 | time_group   |   calories |   minutes |   n_ingredients |   n_steps |
 |:-------------|-----------:|----------:|----------------:|----------:|
