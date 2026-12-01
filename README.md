@@ -155,6 +155,16 @@ To test whether the small difference in ratings between quick and long recipes c
 
 ## Framing a Prediction Problem
 
+**Prediction problem.** I predict whether a recipe has a **perfect average rating** (exactly 5.0 stars) from information about the recipe. This is a **binary classification** problem: the model predicts 1 (perfect average rating) or 0 (not perfect).
+
+**Response variable.** The response variable is `is_perfect_rating`, which equals 1 when a recipe's `avg_rating` is exactly 5.0 and 0 otherwise. I chose it for three reasons. Average ratings pile up at 5.0 (about 59% of rated recipes have a perfect average), so "perfect or not" is a natural and easy-to-interpret outcome. It keeps the project on one theme, since my question is about what separates highly rated recipes, and cooking time is one of the features. A yes/no target works well with the classification tools I learned in this course, such as precision, recall, and F1.
+
+I only use recipes with **at least 2 ratings**, which leaves 40,339 recipes. About half of all rated recipes have just one rating, so their "average" is one person's opinion, and 69% of those are 5.0 simply because that one person gave five stars. Requiring two ratings makes a perfect average mean that more than one person agreed, and it also balances the classes: 48.7% of these recipes are perfect and 51.3% are not.
+
+**Evaluation metric.** I evaluate the model with the **F1-score** of the perfect-rating class, the harmonic mean of precision and recall. I chose it over accuracy because accuracy can look fine for a model that learns nothing: a model that always predicts "not perfect" would be right 51.3% of the time, but it would never find a single perfect recipe, and its F1-score would be 0. F1 only rewards a model that finds the perfect recipes (recall) without calling too many ordinary ones perfect (precision). I did not use precision or recall alone, because I have no reason to treat one kind of mistake as worse than the other.
+
+**Time of prediction.** I imagine making the prediction **right after a recipe is posted**, before anyone has rated it. At that moment I would know only what the author provides: the cooking time, the number of steps, the number of ingredients, the nutrition information, the tags, the description, and the date the recipe was posted. I therefore train the model only on features of that kind. I do not use any rating, review, or number of ratings, because those don't exist until after posting. The 2-ratings filter is used only to decide which recipes to study, and never as a feature. One limit of this choice is that the model is trained on recipes that did get ratings, so its predictions for brand-new, unrated recipes assume they behave like those.
+
 ## Baseline Model
 
 ## Final Model
