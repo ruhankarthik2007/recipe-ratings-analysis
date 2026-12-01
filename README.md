@@ -28,6 +28,16 @@ This project uses two datasets of recipes and reviews posted on Food.com. The fi
 
 ### Cleaning and Merging
 
+Here are my cleaning steps:
+
+1. **Merged the two files.** I left-merged the recipes with the reviews on the recipe id, so every recipe carries its reviews. A left merge keeps recipes that no one reviewed, which matters because the missing ratings are studied later in this project.
+2. **Replaced ratings of 0 with `NaN`.** Food.com ratings run from 1 to 5 stars, so a 0 means a reviewer left a review without a star rating. Keeping the zeros would drag recipe averages down.
+3. **Averaged the ratings for each recipe.** The unit of analysis is a recipe, so I took the mean of each recipe's ratings to create `avg_rating`. This keeps a recipe with hundreds of reviews from counting more than one with a few. Of the 83,782 recipes, 2,609 (about 3%) have no real rating and so have a missing `avg_rating`.
+4. **Split the `nutrition` column into seven numeric columns** (`calories`, `total_fat`, `sugar`, `sodium`, `protein`, `saturated_fat`, `carbs`). The original was a single text string like `[138.4, 10.0, 50.0, ...]`, which can't be summarized or used in a model.
+5. **Converted `tags` and `ingredients` from text into lists, and `submitted` into a date**, so I can count items and pull out the year a recipe was posted.
+6. **Created `time_group`**, which labels a recipe "short" if it takes 30 minutes or less and "long" otherwise. The cutoff is close to the median cooking time (35 minutes), so the two groups are similar in size (37,312 short and 46,470 long).
+7. **Kept the very long recipes.** The `minutes` column includes waiting time such as curing or fermenting, and I checked that the longest recipes really do take days or weeks, so I treated them as real. This means the cooking-time distribution has a long tail, and I only cut the axis at 750 minutes in some plots for readability.
+
 Here are the first few rows of the cleaned DataFrame (selected columns shown):
 
 | name                                 |   minutes |   n_steps |   n_ingredients |   calories |   avg_rating |
