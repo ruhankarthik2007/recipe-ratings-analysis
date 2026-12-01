@@ -167,6 +167,38 @@ I only use recipes with **at least 2 ratings**, which leaves 40,339 recipes. Abo
 
 ## Baseline Model
 
+**The model.** My baseline is a **logistic regression** classifier, built in a single scikit-learn `Pipeline` that handles both the feature transformation and the model training. I split the 40,339 recipes into a training set (80%, 32,271 recipes) and a test set (20%, 8,068 recipes), trained only on the training set, and evaluated on the test set, which the model never saw. That tells me how well it generalizes to new recipes.
+
+**The features.** The baseline uses three features, all taken from the original dataset:
+
+| Feature | Type | Transformation |
+|:--|:--|:--|
+| `minutes` (cooking time) | Quantitative | Standardized |
+| `n_steps` (number of steps) | Quantitative | Standardized |
+| `n_ingredients` (number of ingredients) | Quantitative | Standardized |
+
+That makes **3 quantitative features, 0 ordinal features, and 0 nominal features**. All three are numbers, so no categorical encoding was needed. I standardized each one with a `StandardScaler` (subtracting the mean and dividing by the standard deviation), so the features are on comparable scales and the logistic regression fits reliably.
+
+**Performance.** Here are the scores for the perfect-rating class (train and test):
+
+| Metric | Train | Test |
+|:--|--:|--:|
+| F1-score | 0.230 | 0.235 |
+| Precision | 0.522 | 0.539 |
+| Recall | 0.148 | 0.150 |
+| Accuracy | 0.522 | 0.515 |
+
+**Is it a good model? No.** It's a weak baseline and here is why:
+- **It rarely predicts a perfect rating.** The recall is only 0.148, so it finds about 15% of the truly perfect recipes. 
+- **Its accuracy is barely better than guessing.** About half of the test recipes are perfect, so always guessing the same answer is right about half the time, and the model's accuracy of 0.515 is only a little above that.
+- **A model that always predicts "perfect" would get an F1-score of about 0.66,** much higher than 0.235. That tells me the baseline's low F1 comes from missing most perfect recipes.
+- **Train and test scores are almost identical,** so the model is not overfitting. Cooking time, steps, and ingredient count simply don't contain much information about whether a recipe gets a perfect rating, and a straight-line model on three features can't capture more.
+
+This leaves a lot of room for the final model to improve on it, using more features, engineered features, and a more flexible algorithm.
+
+
 ## Final Model
+
+
 
 ## Fairness Analysis
