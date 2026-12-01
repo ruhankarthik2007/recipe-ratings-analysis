@@ -235,5 +235,20 @@ I searched all combinations of `max_depth` in {10, 20, 30, no limit} and `min_sa
 
 **Limits.** The model still isn't strong. Its test accuracy of 0.56 is only a few points above guessing, and it overfits: its F1-score is 0.81 on the training data and 0.53 on the test data. Whether a recipe gets a perfect average rating depends on many things that recipe information doesn't capture, such as the cook, the reviewers, and how many people tried it.
 
-
 ## Fairness Analysis
+
+I checked whether my final model performs worse for some recipes than for others, using the model's predictions on the unseen test set (8,068 recipes) and the same final fitted model.
+
+- **Group X:** short recipes (30 minutes or less).
+- **Group Y:** long recipes (more than 30 minutes).
+- **Evaluation metric:** precision, the share of recipes the model calls perfectly rated that really are. I chose it because a recipe site using this model would surface the recipes it predicts are perfect, and precision measures how often those picks are right.
+- **Null hypothesis:** The model is fair. Its precision for short recipes and for long recipes is roughly the same, and any difference is due to random chance.
+- **Alternative hypothesis:** The model is unfair. Its precision for long recipes is lower than its precision for short recipes.
+- **Test statistic:** The difference in precision, short minus long.
+- **Significance level:** 0.05.
+
+I chose short versus long recipes because cooking time is the theme of the whole project, so it's the natural group to check for unequal treatment.
+
+**Results.** The model's precision is about **0.571 for short recipes** and about **0.558 for long recipes**, so the observed difference is about **0.012**. I shuffled the short/long labels 500 times and recomputed the difference in precision each time. The p-value, the share of shuffled differences at least as large as the observed one, is **0.226**.
+
+**Conclusion.** The p-value of 0.226 is above the 0.05 significance level, so I fail to reject the null hypothesis. I did not find sufficient evidence that the model's precision is lower for long recipes than for short recipes. The gap I observed is small enough that random chance could easily produce one like it. This does not prove that the model is fair, and it only means this test did not detect a difference in precision.
