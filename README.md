@@ -1,4 +1,4 @@
-# Do Quick Recipes Get Better Ratings than Long Recipes?
+# Not Worth the Wait? Short Recipes Earn Slightly Higher Ratings
 Name: Ruhan Karthik
 
 
@@ -8,9 +8,9 @@ This is my culminating project for DSC 80 at UCSD
 
 This project uses two datasets of recipes and reviews posted on Food.com. The first contains 83,782 recipes, with one row per recipe. It records the recipe's name, how long it takes, its ingredients, its steps, its nutrition information, and the date it was posted. The second contains 731,927 reviews, with one row per review. Each review records which recipe it is for, the date, and the star rating the user gave (from 1 to 5). I merged the two so that every recipe has an average rating, which gives one row per recipe, and that is the dataset I analyzed.
 
-**The question this project is centered around: What is the relationship between the cooking time and the average rating of recipes?** In particular, do quick recipes (30 minutes or less) receive higher ratings than long recipes (longer than 30 minutes)?
+**The question this project is centered around: What is the relationship between the cooking time and the average rating of recipes?** In particular, do short recipes (30 minutes or less) receive higher ratings than long recipes (longer than 30 minutes)?
 
-**Why this matters.** When you're deciding what to cook tonight, you're usually trading time against how good you expect the result to be, and a recipe's star rating is one of the main signals you have. This project asks whether that trade-off shows up in the ratings: do the recipes that take longer to make earn better scores, or do quick recipes hold their own? The answer matters to home cooks deciding what is worth the effort, and to recipe sites deciding what to recommend. The data is large and real, with ratings that pile up at the top of the scale and many recipes that have few or no ratings, which makes the question harder than it looks. In this data, quick recipes are rated slightly higher on average than long ones, so the trade-off doesn't show up in the ratings, though the difference is small and other differences between quick and long recipes may play a part.
+**Why this matters.** When you're deciding what to cook tonight, you're usually trading time against how good you expect the result to be, and a recipe's star rating is one of the main signals you have. This project asks whether that trade-off shows up in the ratings: do the recipes that take longer to make earn better scores, or do short recipes hold their own? The answer matters to home cooks deciding what is worth the effort, and to recipe sites deciding what to recommend. The data is large and real, with ratings that pile up at the top of the scale and many recipes that have few or no ratings, which makes the question harder than it looks. In this data, short recipes are rated slightly higher on average than long ones, so the trade-off doesn't show up in the ratings, though the difference is small and other differences between short and long recipes may play a part.
 
 **The relevant columns**:
 
@@ -105,7 +105,7 @@ Compared with long recipes, short recipes have a lower median number of steps (7
 
 ### NMAR Analysis
 
-The column in this dataset picked with non-trivial missingness is `avg_rating`. It is missing for 2,609 out of the 83,782 recipes (~3.1%), meaning recipes that no one gave a rating.
+The column I picked with non-trivial missingness is `avg_rating`. It is missing for 2,609 out of the 83,782 recipes (~3.1%), meaning recipes that no one gave a rating.
 
 I believe `avg_rating` is likely **NMAR** (not missing at random). Whether someone leaves a rating could depend on how they felt about the recipe, which is the value that would be missing. For example, a person who found a recipe merely mediocre may not bother to rate it, so recipes that would have received middling ratings are more likely to end up with no rating at all.
 
@@ -135,7 +135,7 @@ The plot compares the cooking-time distribution of recipes with a missing `avg_r
 
 ## Hypothesis Testing
 
-To test whether the small difference in ratings between quick and long recipes could be by chance, I ran a permutation test using only recipes that have an average rating.
+To test whether the small difference in ratings between short and long recipes could be by chance, I ran a permutation test using only recipes that have an average rating.
 
 - **Null hypothesis:** The average ratings of short recipes (30 minutes or less) and long recipes (more than 30 minutes) have the same distribution, and differences observed are due to random chance.
 - **Alternative hypothesis:** The average rating of short recipes is higher than that of long recipes, and the observed difference cannot be explained by random chance alone.
@@ -144,12 +144,12 @@ To test whether the small difference in ratings between quick and long recipes c
 
 **Result.** The mean average rating is about 4.645 for short recipes and about 4.610 for long recipes, so the observed test statistic is about 0.035. I shuffled the short and long labels 1,000 times and recomputed the test statistic for each iteration. None of the 1,000 simulated differences was as large as the observed one, so the p-value is 0.0. The simulated differences cluster very tightly around zero, and the observed value falls far to the right of all of them.
 
-**Conclusion.** The p-value is below my significance level of 0.05, so I reject the null hypothesis that short and long recipes have the same distribution of average ratings. The difference in mean rating cannot be explained solely by random chance, so short recipes likely have higher average ratings. The difference is small, about 0.035 stars on a 5-star scale, and with tens of thousands of recipes even a small gap can be statistically clear. This is an observational test, not an experiment, so it doesn't show that being quick causes a higher rating. Short recipes are also simpler and less time consuming, which may play a part.
+**Conclusion.** The p-value is below my significance level of 0.05, so I reject the null hypothesis that short and long recipes have the same distribution of average ratings. The difference in mean rating cannot be explained solely by random chance, so short recipes likely have higher average ratings. The difference is small, about 0.035 stars on a 5-star scale, and with tens of thousands of recipes even a small gap can be statistically clear. This is an observational test, not an experiment, so it doesn't show that being short causes a higher rating. Short recipes also have fewer steps and ingredients, which may play a part.
 
 **Why these choices.**
 - **A permutation test** fits the question because I am comparing two groups to each other. There is no known population to draw samples from. If cooking time had no connection to ratings, the "short" and "long" labels would be arbitrary, so shuffling them shows what differences chance alone produces.
-- **The difference in means** matches my question, which is about whether quick recipes have higher ratings on average. The alternative has a direction ("higher"), so I used a signed difference and a one-sided test.
-- **A 30-minute cutoff** is easy to interpret ("quick" recipes) and sits close to the median cooking time (35 minutes), so the two groups are similar in size.
+- **The difference in means** matches my question, which is about whether short recipes have higher ratings on average. The alternative has a direction ("higher"), so I used a signed difference and a one-sided test.
+- **A 30-minute cutoff** is easy to interpret ("short" recipes) and sits close to the median cooking time (35 minutes), so the two groups are similar in size.
 - **A significance level of 0.05** is the standard choice, and my p-value is far below it.
 - **Only recipes with a rating are used,** because a recipe with no rating has no average to compare. As the missingness analysis showed, long recipes are a bit more likely to be unrated, so this could affect the comparison.
 
