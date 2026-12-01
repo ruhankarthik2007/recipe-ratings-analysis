@@ -59,12 +59,16 @@ Here are the first few rows of the cleaned DataFrame (selected columns shown):
   frameborder="0"
 ></iframe>
 
+Average ratings are heavily concentrated at the top, with about 59% of rated recipes at exactly 5.0 and a long, thin tail toward lower ratings. The spikes at whole numbers appear because about half of rated recipes have only one rating, which makes their average a whole number.
+
 <iframe
   src="assets/cooking-time-dist.html"
   width="800"
   height="600"
   frameborder="0"
 ></iframe>
+
+Cooking times are strongly right-skewed, with the median recipe taking 35 minutes, and about 96% taking 300 minutes or less. This plot is cut off at 750 minutes for readability, since only a small number of recipes take much longer.
 
 ### Bivariate Analysis
 
@@ -75,6 +79,8 @@ Here are the first few rows of the cleaned DataFrame (selected columns shown):
   frameborder="0"
 ></iframe>
 
+Taken from a random sample of 10,000 recipes, this scatterplot shows no strong relationship between cooking time and average rating. Recipes of every length sit at or near 5.0, and the correlation is close to zero (about -0.03).
+
 <iframe
   src="assets/rating-by-time-group.html"
   width="800"
@@ -82,8 +88,18 @@ Here are the first few rows of the cleaned DataFrame (selected columns shown):
   frameborder="0"
 ></iframe>
 
+The rating distributions of short and long recipes look very similar, with a large spike at 5.0 in both. Short recipes have a slightly larger share of perfect ratings (about 59.3% vs. 58.5%) and a slightly higher mean (4.645 vs. 4.610).
 
+### Interesting Aggregates
 
+Here are the median values of a few recipe columns for short (30 minutes or less) and long recipes:
+
+| time_group   |   calories |   minutes |   n_ingredients |   n_steps |
+|:-------------|-----------:|----------:|----------------:|----------:|
+| long         |      355.9 |        60 |              10 |        11 |
+| short        |      245.7 |        20 |               7 |         7 |
+
+Compared with long recipes, short recipes have a lower median number of steps (7 vs. 11), fewer ingredients (7 vs. 10), and fewer calories (about 245.7 vs. 355.9). This suggests that short and long recipes are different kinds of dishes, so any difference in their ratings may partly reflect those differences and not cooking time itself.
 
 ## Assessment of Missingness
 
@@ -97,14 +113,7 @@ Here are the first few rows of the cleaned DataFrame (selected columns shown):
   frameborder="0"
 ></iframe>
 
-### Interesting Aggregates
 
-Here are the median values of a few recipe columns for short (30 minutes or less) and long recipes:
-
-| time_group   |   calories |   minutes |   n_ingredients |   n_steps |
-|:-------------|-----------:|----------:|----------------:|----------:|
-| long         |      355.9 |        60 |              10 |        11 |
-| short        |      245.7 |        20 |               7 |         7 |
 
 ## Hypothesis Testing
 
