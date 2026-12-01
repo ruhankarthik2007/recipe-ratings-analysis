@@ -129,11 +129,29 @@ To see what the missingness of `avg_rating` does depend on, I ran two permutatio
   frameborder="0"
 ></iframe>
 
-The plot compares the cooking-time distribution of recipes with a missing `avg_rating` to those without (each scaled to proportions, up to 750 minutes). Recipes with no rating tend to take longer: their median cooking time is 45 minutes versus 35, and the share of recipes with no rating rises from about 2.3% for recipes of 15 minutes or less to about 4.4% for recipes over two hours.
+The plot compares the cooking-time distribution of recipes with a missing `avg_rating` to those without (each scaled to proportions, up to 750 minutes). Recipes with no rating tend to take longer: their median cooking time is 45 minutes vs. 35, and the share of recipes with no rating rises from about 2.3% for recipes of 15 minutes or less to about 4.4% for recipes over two hours.
 
 **What this means for my question.** Because longer recipes are more likely to be unrated, the short vs. long comparison of ratings leaves out proportionally more long recipes. If those unrated recipes would have been rated differently, my result about cooking time and ratings could be affected.
 
 ## Hypothesis Testing
+
+To test whether the small difference in ratings between quick and long recipes could be by chance, I ran a permutation test using only recipes that have an average rating.
+
+- **Null hypothesis:** The average ratings of short recipes (30 minutes or less) and long recipes (more than 30 minutes) have the same distribution, and differences observed are due to random chance.
+- **Alternative hypothesis:** The average rating of short recipes is higher than that of long recipes, and the observed difference cannot be explained by random chance alone.
+- **Test statistic:** The mean average rating of short recipes minus the mean average rating of long recipes.
+- **Significance level:** 0.05.
+
+**Result.** The mean average rating is about 4.645 for short recipes and about 4.610 for long recipes, so the observed test statistic is about 0.035. I shuffled the short and long labels 1,000 times and recomputed the test statistic for each iteration. None of the 1,000 simulated differences was as large as the observed one, so the p-value is 0.0. The simulated differences cluster very tightly around zero, and the observed value falls far to the right of all of them.
+
+**Conclusion.** The p-value is below my significance level of 0.05, so I reject the null hypothesis that short and long recipes have the same distribution of average ratings. The difference in mean rating cannot be explained solely by random chance, so short recipes likely have higher average ratings. The difference is small, about 0.035 stars on a 5-star scale, and with tens of thousands of recipes even a small gap can be statistically clear. This is an observational test, not an experiment, so it doesn't show that being quick causes a higher rating. Short recipes are also simpler and less time consuming, which may play a part.
+
+**Why these choices.**
+- **A permutation test** fits the question because I am comparing two groups to each other. There is no known population to draw samples from. If cooking time had no connection to ratings, the "short" and "long" labels would be arbitrary, so shuffling them shows what differences chance alone produces.
+- **The difference in means** matches my question, which is about whether quick recipes have higher ratings on average. The alternative has a direction ("higher"), so I used a signed difference and a one-sided test.
+- **A 30-minute cutoff** is easy to interpret ("quick" recipes) and sits close to the median cooking time (35 minutes), so the two groups are similar in size.
+- **A significance level of 0.05** is the standard choice, and my p-value is far below it.
+- **Only recipes with a rating are used,** because a recipe with no rating has no average to compare. As the missingness analysis showed, long recipes are a bit more likely to be unrated, so this could affect the comparison.
 
 ## Framing a Prediction Problem
 
