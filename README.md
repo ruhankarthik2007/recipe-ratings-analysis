@@ -1,4 +1,4 @@
-# What makes a Recipe Perfect?
+# What Makes a Recipe Perfect?
 Name: Ruhan Karthik
 
 This is my culminating project for DSC 80 at UCSD
