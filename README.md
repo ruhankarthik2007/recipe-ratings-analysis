@@ -32,7 +32,7 @@ Here is how I cleaned the data:
 
 1. I left-merged the recipes with the reviews on the recipe id, so every recipe carries its reviews. A left merge keeps recipes that no one reviewed, which matters because the missing ratings are studied later in this project.
 2. I replaced ratings of 0 with `NaN`. Food.com ratings range from 1 to 5 stars, so a rating of 0 means a reviewer left a review without any star rating. Keeping the zeros would drag recipe averages down.
-3. The unit of analysis is a recipe, so I took the mean of each recipe's ratings to create `avg_rating`. This keeps a recipe with hundreds of reviews from being more impactful than recipes with less reviews. Of the 83,782 recipes, 2,609 (about 3%) have no real rating, and thus, have a missing `avg_rating`.
+3. The unit of analysis is a recipe, so I took the mean of each recipe's ratings to create `avg_rating`. This keeps a recipe with hundreds of reviews from being more impactful than recipes with fewer reviews. Of the 83,782 recipes, 2,609 (about 3%) have no real rating, and thus, have a missing `avg_rating`.
 4. I split the `nutrition` column into seven numeric columns (`calories`, `total_fat`, `sugar`, `sodium`, `protein`, `saturated_fat`, `carbs`). The original was a single text string like `[138.4, 10.0, 50.0, ...]`, which can't be used in this model.
 5. Similarly, I converted `tags` and `ingredients` from text to lists. I also converted `submitted` into a date object, so I can count items and pull out the year a recipe was posted.
 6. I created a new column called `time_group`, which labels a recipe "short" if it takes 30 minutes or less and "long" otherwise. The cutoff is close to the median cooking time (35 minutes), so the two groups are similar in size (37,312 for short recipes and 46,470 for long).
@@ -99,7 +99,7 @@ Here are the median values of a few recipe columns for short and long recipes:
 | long         |      355.9 |        60 |              10 |        11 |
 | short        |      245.7 |        20 |               7 |         7 |
 
-Compared with long recipes, short recipes have a lower median number of steps (7 vs. 11), fewer ingredients (7 vs. 10), and fewer calories (245.7 vs. 355.9). This suggests that short and long recipes naturally contain different kinds of dishes, so any discrepencies in their ratings may partly reflect those differences and not cooking time itself.
+Compared with long recipes, short recipes have a lower median number of steps (7 vs. 11), fewer ingredients (7 vs. 10), and fewer calories (245.7 vs. 355.9). This suggests that short and long recipes naturally contain different kinds of dishes, so any discrepancies in their ratings may partly reflect those differences and not cooking time itself.
 
 ## Assessment of Missingness
 
@@ -118,7 +118,7 @@ To see what the missingness of `avg_rating` depends on, I ran two permutation te
 - **Null hypothesis:** the distribution of the column is the same whether or not `avg_rating` is missing.
 - **Alternative hypothesis:** the distribution of the column is different when `avg_rating` is missing.
 
-For cooking time (`minutes`), the observed K-S statistic was about 0.113, and none of the shuffled simulations were as large (the p-value was 0.0). Since this is below the significance level of 0.05, I reject the null hypothesis. The missingness of `avg_rating` depends on cooking time, and it is MAR with respect to `minutes`.
+For cooking time (`minutes`), the observed K-S statistic was about 0.113, and none of the shuffled simulations were as large (the p-value was 0.0). Since this is below the significance level of 0.05, I reject the null hypothesis. The missingness of `avg_rating` seems to depend on cooking time, and it is MAR with respect to `minutes`.
 
 For the `protein` column, the observed K-S statistic was roughly 0.018, and the p-value was about 0.31. Since this is above the significance level of 0.05, I fail to reject the null hypothesis. I found no evidence that the missingness of `avg_rating` depends on protein. This does not prove that it is unrelated to protein, only that this test did not detect a relationship.
 
@@ -131,55 +131,48 @@ For the `protein` column, the observed K-S statistic was roughly 0.018, and the 
 
 The plot compares the cooking-time distribution of recipes with a missing `avg_rating` to those without one (each scaled to proportions, up to 750 minutes). Recipes with no rating tend to take longer (median cooking time is 45 minutes vs. 35), and the percent of recipes with no rating increases from about 2.3% for recipes of 15 minutes or less to about 4.4% for recipes over two hours.
 
-**What this means for my question.** Because longer recipes are more likely to be unrated, the short vs. long comparison of ratings leaves out proportionally more long recipes. If those unrated recipes would have been rated differently, my result about cooking time and ratings could be affected.
+What this means for my question is that since longer recipes are more likely to be unrated, the short vs. long comparison of ratings leaves out proportionally more long recipes. If those unrated recipes would have been rated differently, my result about cooking time and ratings could be affected.
 
 ## Hypothesis Testing
 
-To test whether the small difference in ratings between short and long recipes could be by chance, I ran a permutation test using only recipes that have an average rating.
+To test whether the small difference in ratings between short and long recipes could be based on chance, I ran a permutation test using only recipes that have an average rating.
 
 - **Null hypothesis:** The average ratings of short recipes (30 minutes or less) and long recipes (more than 30 minutes) have the same distribution, and differences observed are due to random chance.
 - **Alternative hypothesis:** The average rating of short recipes is higher than that of long recipes, and the observed difference cannot be explained by random chance alone.
 - **Test statistic:** The mean average rating of short recipes minus the mean average rating of long recipes.
 - **Significance level:** 0.05.
 
-**Result.** The mean average rating is about 4.645 for short recipes and about 4.610 for long recipes, so the observed test statistic is about 0.035. I shuffled the short and long labels 1,000 times and recomputed the test statistic for each iteration. None of the 1,000 simulated differences was as large as the observed one, so the p-value is 0.0. The simulated differences cluster very tightly around zero, and the observed value falls far to the right of all of them.
+**Result:** The mean average rating is about 4.645 for short recipes and about 4.610 for long recipes, so the observed test statistic is about 0.035. I shuffled the short and long labels 1,000 times and computed the test statistic for each iteration. None of the 1,000 simulated differences was as large as the observed one, so the p-value is 0.0. 
 
-**Conclusion.** The p-value is below my significance level of 0.05, so I reject the null hypothesis that short and long recipes have the same distribution of average ratings. The difference in mean rating cannot be explained solely by random chance, so short recipes likely have higher average ratings. The difference is small, about 0.035 stars on a 5-star scale, and with tens of thousands of recipes even a small gap can be statistically clear. This is an observational test, not an experiment, so it doesn't show that being short causes a higher rating. Short recipes also have fewer steps and ingredients, which may play a part.
+**Conclusion.** The p-value is below my significance level of 0.05, so I reject the null hypothesis that short and long recipes have the same distribution of average ratings. The difference in mean rating cannot be explained solely by random chance, so short recipes likely have higher average ratings. The difference of 0.035 is small, and with tens of thousands of recipes, even a small gap can be statistically clear. This doesn't simply tell us that being short causes a higher rating. Short recipes also have fewer steps and ingredients, which may play a part.
 
-**Why these choices.**
-- **A permutation test** fits the question because I am comparing two groups to each other. There is no known population to draw samples from. If cooking time had no connection to ratings, the "short" and "long" labels would be arbitrary, so shuffling them shows what differences chance alone produces.
-- **The difference in means** matches my question, which is about whether short recipes have higher ratings on average. The alternative has a direction ("higher"), so I used a signed difference and a one-sided test.
-- **A 30-minute cutoff** is easy to interpret ("short" recipes) and sits close to the median cooking time (35 minutes), so the two groups are similar in size.
-- **A significance level of 0.05** is the standard choice, and my p-value is far below it.
-- **Only recipes with a rating are used,** because a recipe with no rating has no average to compare. As the missingness analysis showed, long recipes are a bit more likely to be unrated, so this could affect the comparison.
+**Why these choices**
+- A permutation test fits the question because I am comparing two groups to each other. There is no known population to draw samples from. If cooking time had no connection to ratings, the "short" and "long" labels would be arbitrary, so shuffling them shows what differences chance alone produces.
+- Only recipes with at least one rating are used, because a recipe with no rating has no average to compare. As the missingness analysis showed, long recipes are a bit more likely to be unrated, so this could affect the test.
+- The difference in means matches my question, which is about whether short recipes have higher ratings on average. The alternative has a direction ("higher"), so I used a signed difference and a one-sided test.
+- A significance level of 0.05 is the standard choice, and my p-value is far below it.
 
 ## Framing a Prediction Problem
 
-**Prediction problem.** I predict whether a recipe has a **perfect average rating** (exactly 5.0 stars) from information about the recipe. This is a **binary classification** problem: the model predicts 1 (perfect average rating) or 0 (not perfect).
+I predict whether a recipe has a perfect average rating (exactly 5.0 stars) from information in the dataset about the recipe. This is a binary classification problem, meaning the model predicts 1 (perfect average rating) or 0 (not perfect).
 
-**Response variable.** The response variable is `is_perfect_rating`, which equals 1 when a recipe's `avg_rating` is exactly 5.0 and 0 otherwise. I chose it for three reasons. Average ratings pile up at 5.0 (about 59% of rated recipes have a perfect average), so "perfect or not" is a natural and easy-to-interpret outcome. It keeps the project on one theme, since my question is about what separates highly rated recipes, and cooking time is one of the features. A yes/no target works well with the classification tools I learned in this course, such as precision, recall, and F1.
+**Response variable:** The response variable is `is_perfect_rating`, which equals 1 when a recipe's `avg_rating` is exactly 5.0 and 0 otherwise. I chose it for three reasons. Average ratings pile up at 5.0 (about 59% of rated recipes have a perfect average), so "perfect or not" is a natural outcome. It relates to my question about what separates highly rated recipes, and cooking time is one of the features. A yes/no target works well with the classification tools I learned in this course, such as precision, recall, and the F1 score.
 
-I only use recipes with **at least 2 ratings**, which leaves 40,339 recipes. About half of all rated recipes have just one rating, so their "average" is one person's opinion, and 69% of those are 5.0 simply because that one person gave five stars. Requiring two ratings makes a perfect average mean that more than one person agreed, and it also balances the classes: 48.7% of these recipes are perfect and 51.3% are not.
+I only use recipes with at least 2 ratings, leaving 40,339 recipes. About half of all rated recipes have just one rating, so their "average" is one person's opinion, and 69% of those are 5.0 based on a single person's review. Requiring two ratings entails that more than one person rated it five stars, and it also balances the groups (48.7% are perfect and 51.3% are not).
 
-**Evaluation metric.** I evaluate the model with the **F1-score** of the perfect-rating class, the harmonic mean of precision and recall. I chose it over accuracy because accuracy can look fine for a model that learns nothing: a model that always predicts "not perfect" would be right 51.3% of the time, but it would never find a single perfect recipe, and its F1-score would be 0. F1 only rewards a model that finds the perfect recipes (recall) without calling too many ordinary ones perfect (precision). I did not use precision or recall alone, because I have no reason to treat one kind of mistake as worse than the other.
+**Evaluation metric:** I chose to evaluate the model with the F1-score, the harmonic mean of precision and recall, where a recipe with a perfect average rating is in the positive class. I didn't choose accuracy, since a model that always predicts "not perfect" would be right 51.3% of the time, but it would never find a single perfect recipe, and its F1-score would be 0. F1 rewards a model that finds the perfect recipes (recall) without calling too many ordinary ones perfect (precision). I did not use precision or recall alone, because I have no reason to treat one kind of mistake as worse than the other.
 
-**Time of prediction.** I imagine making the prediction **right after a recipe is posted**, before anyone has rated it. At that moment I would know only what the author provides: the cooking time, the number of steps, the number of ingredients, the nutrition information, the tags, the description, and the date the recipe was posted. I therefore train the model only on features of that kind. I do not use any rating, review, or number of ratings, because those don't exist until after posting. The 2-ratings filter is used only to decide which recipes to study, and never as a feature. One limit of this choice is that the model is trained on recipes that did get ratings, so its predictions for brand-new, unrated recipes assume they behave like those.
+**Time of prediction:** I imagine making the prediction right after a recipe is posted online before anyone has rated it. At that moment I would know only what the author provides, including cooking time, number of steps, number of ingredients, nutrition information, tags, description, and date the recipe was posted. I therefore train the model only on features of that kind. I do not use any rating, review, or number of ratings, because those don't exist until after the recipe is posted. One limit of this choice is that the model is trained on recipes that already received ratings, so its predictions for new, unrated recipes assume they behave like the old ones.
 
 ## Baseline Model
 
-**The model.** My baseline is a **logistic regression** classifier, built in a single scikit-learn `Pipeline` that handles both the feature transformation and the model training. I split the 40,339 recipes into a training set (80%, 32,271 recipes) and a test set (20%, 8,068 recipes), trained only on the training set, and evaluated on the test set, which the model never saw. That tells me how well it generalizes to new recipes.
+My baseline is a logistic regression classifier, built in a single scikit-learn Pipeline that handles both the feature transformation and model training. I split the 40,339 recipes into a training set (80%, 32,271 recipes) and a test set (20%, 8,068 recipes). The model is trained exclusively on the training set, and evaluated on the test set, which the model never saw, indicating how well it generalizes to new recipes.
 
-**The features.** The baseline uses three features, all taken from the original dataset:
+**The features:** The baseline uses three features taken from the original dataset: `minutes`, `n_steps`, and `n_ingredients`. All three are quantitative, and none are ordinal or nominal.
 
-| Feature | Type | Transformation |
-|:--|:--|:--|
-| `minutes` (cooking time) | Quantitative | Standardized |
-| `n_steps` (number of steps) | Quantitative | Standardized |
-| `n_ingredients` (number of ingredients) | Quantitative | Standardized |
+All three are numbers, so no categorical encoding was needed. I standardized each one with a `StandardScaler` (subtracting the mean and dividing by the standard deviation), so the features are on similar scales and the logistic regression fits fairly.
 
-That makes **3 quantitative features, 0 ordinal features, and 0 nominal features**. All three are numbers, so no categorical encoding was needed. I standardized each one with a `StandardScaler` (subtracting the mean and dividing by the standard deviation), so the features are on comparable scales and the logistic regression fits reliably.
-
-**Performance.** Here are the scores for the perfect-rating class (train and test):
+Here are the scores for the perfect-rating class (train and test):
 
 | Metric | Train | Test |
 |:--|--:|--:|
@@ -188,41 +181,37 @@ That makes **3 quantitative features, 0 ordinal features, and 0 nominal features
 | Recall | 0.148 | 0.150 |
 | Accuracy | 0.522 | 0.515 |
 
-**Is it a good model? No.** It's a weak baseline and here is why:
-- **It rarely predicts a perfect rating.** The recall is only 0.148, so it finds about 15% of the truly perfect recipes. 
-- **Its accuracy is barely better than guessing.** About half of the test recipes are perfect, so always guessing the same answer is right about half the time, and the model's accuracy of 0.515 is only a little above that.
-- **A model that always predicts "perfect" would get an F1-score of about 0.66,** much higher than 0.235. That tells me the baseline's low F1 comes from missing most perfect recipes.
-- **Train and test scores are almost identical,** so the model is not overfitting. Cooking time, steps, and ingredient count simply don't contain much information about whether a recipe gets a perfect rating, and a straight-line model on three features can't capture more.
+Here is why it's a weak baseline:
+- The recall is only 0.148, so it finds about 15% of the truly perfect recipes. 
+- About half of the test recipes are perfect, so always guessing the same answer is right about half the time. The model's accuracy of 0.515 is barely above that.
+- The train and test scores are almost identical, so the model is not overfitting. Cooking time, steps, and ingredient count simply don't contain much information about whether a recipe gets a perfect rating, and a straight-line model on three features can't capture more.
 
-This leaves a lot of room for the final model to improve on it, using more features, engineered features, and a more flexible algorithm.
-
+This leaves a lot of room for the final model to improve on. I'll be using more features (including some engineered ones) and a more flexible algorithm.
 
 ## Final Model
 
-My final model is a **random forest classifier** (100 trees), built in a single scikit-learn `Pipeline` that holds all of the feature transformations and the model. I trained and evaluated it on the **same training and test sets as the baseline** (same split, 80% train and 20% test), so the two models are compared on the same unseen recipes.
+My final model is a random forest classifier (100 trees), built in a single scikit-learn Pipeline that contains all of the feature transformations and the model. I trained and evaluated it on the same training and test sets as the baseline (80% train and 20% test), so the two models are compared on the same unseen recipes.
 
-**The features.** The final model uses 13 features:
+The final model uses 13 features:
 
-- **The three baseline features:** `minutes`, `n_steps`, and `n_ingredients`.
-- **Seven nutrition columns:** `calories`, `total_fat`, `sugar`, `sodium`, `protein`, `saturated_fat`, and `carbs`. I split these out of the original `nutrition` text column.
-- **The year the recipe was posted** (`year`).
-- **Two engineered features:**
-  - **`steps_per_ingredient`**, the number of steps divided by the number of ingredients. It measures how elaborate a recipe is for its size. A recipe with many steps and few ingredients is fussy to make, while a recipe with many ingredients and few steps is usually an assembly of simple parts, so the ratio says something about how approachable it is that neither count shows on its own.
-  - **`sugar_per_calorie`**, sugar divided by calories plus one (the "plus one" avoids dividing by zero for recipes with no calories, such as drinks). It separates sweet dishes (desserts, baked goods, drinks) from savory ones, which people rate differently, and it does so independent of how large the portion is.
+- The three baseline features: `minutes`, `n_steps`, and `n_ingredients`
+- Seven nutrition columns: `calories`, `total_fat`, `sugar`, `sodium`, `protein`, `saturated_fat`, and `carbs`
+- The year the recipe was posted (`year`).
+- Two new engineered features:
+  - `steps_per_ingredient`, the number of steps divided by the number of ingredients. It measures how elaborate a recipe is for its size. A recipe with many steps and few ingredients is complicated to make, while a recipe with many ingredients and few steps is usually simpler. The ratio describes how approachable the recipe is that neither standalone feature shows on its own.
+  - `sugar_per_calorie`, sugar divided by calories plus one (the plus one avoids dividing by zero for recipes with zero calories). It separates sweet dishes (desserts, baked goods, drinks) from savory ones, independent of how large the portion is.
 
-The nutrition columns describe what kind of dish a recipe is, which cooking time and step counts can't, and the posting year captures how long a recipe has had to collect ratings and how the site's ratings changed over time.
+The nutrition columns describe what kind of dish a recipe is, which cooking time and step counts can't, and the posting year captures how long a recipe has had to collect ratings.
 
-I applied a `StandardScaler` to the original columns, but I don't count it as one of my new features: a random forest splits on thresholds, so standardizing doesn't change its predictions. It only keeps those columns in the pipeline alongside the engineered ones.
+**The algorithm:** I chose a random forest because the relationships between these features and a perfect rating are unlikely to be straight lines. A forest can capture non-linear effects, such as a recipe being rated differently depending on its calories and its sugar together, which the logistic regression baseline can't do. It's also not thrown off by extreme values (some recipes take weeks, and some have enormous nutrition values), because it splits on thresholds.
 
-**The algorithm.** I chose a random forest because the relationships between these features and a perfect rating are unlikely to be straight lines. A forest can capture non-linear effects and interactions, such as a recipe being rated differently depending on its calories and its sugar together, which the logistic regression baseline can't. It is also not thrown off by extreme values (some recipes take weeks, and some have enormous nutrition values), because it splits on thresholds.
-
-**Choosing the hyperparameters.** I tuned two hyperparameters:
+**Choosing the hyperparameters:** I tuned two hyperparameters:
 - `max_depth`, the deepest a tree may grow. Deeper trees fit the training data more closely and can overfit.
 - `min_samples_split`, the fewest recipes a node needs before it can be split. Larger values stop trees from fitting tiny groups.
 
-I searched all combinations of `max_depth` in {10, 20, 30, no limit} and `min_samples_split` in {2, 20, 50, 100} with **grid search and 5-fold cross-validation on the training set only**, scored on F1 (the metric I chose for this project). The best combination was **`max_depth` = 30 and `min_samples_split` = 50**. The search then refit that model on the whole training set. The test set was used only once, for the final evaluation.
+I searched all combinations of `max_depth` in {10, 20, 30, no limit} and `min_samples_split` in {2, 20, 50, 100} with grid search and 5-fold cross-validation on the training set only, scored on F1. The best combination was **`max_depth` = 30 and `min_samples_split` = 50**. The search then refit that model on the whole training set. The test set was used only once, for the final evaluation.
 
-**Performance.** Here are the results on the unseen test set, next to the baseline:
+Here are the results of the final model on the unseen test set next to the baseline:
 
 | Metric | Baseline (test) | Final model (test) | Final model (train) |
 |:--|--:|--:|--:|
@@ -231,13 +220,13 @@ I searched all combinations of `max_depth` in {10, 20, 30, no limit} and `min_sa
 | Recall | 0.150 | **0.499** | 0.780 |
 | Accuracy | 0.515 | 0.560 | 0.825 |
 
-**The final model is an improvement over the baseline.** Its test F1-score more than doubles, from 0.235 to 0.530. Most of the gain is in recall: the baseline found only 15% of the perfect recipes, and the final model finds about 50%, while precision also rises a little (from 0.54 to 0.56) and accuracy goes from 0.52 to 0.56.
+**The final model is an improvement over the baseline.** Its test F1-score more than doubles, from 0.235 to 0.530. Most of the gain is in recall, as the baseline found only 15% of the perfect recipes, and the final model finds around 50%. Precision also increases from 0.54 to 0.56 and accuracy adjusts from 0.52 to 0.56.
 
-**Limits.** The model still isn't strong. Its test accuracy of 0.56 is only a few points above guessing, and it overfits: its F1-score is 0.81 on the training data and 0.53 on the test data. Whether a recipe gets a perfect average rating depends on many things that recipe information doesn't capture, such as the cook, the reviewers, and how many people tried it.
+**Limits:** The model still isn't strong. Its test accuracy of 0.56 is marginally above guessing, and it overfits, since its F1-score is 0.81 on the training data and 0.53 on the test data. Whether a recipe gets a perfect average rating depends on many factors that the recipe information doesn't capture, such as how skilled the cook is, the quality of ingredients, and what kitchen equipment was used.
 
 ## Fairness Analysis
 
-I checked whether my final model performs worse for some recipes than for others, using the model's predictions on the unseen test set (8,068 recipes) and the same final fitted model.
+I checked whether my final model performs worse for some recipes than it does for others, using the model's predictions on the unseen test set (8,068 recipes) and the final fitted model.
 
 - **Group X:** short recipes (30 minutes or less).
 - **Group Y:** long recipes (more than 30 minutes).
@@ -247,8 +236,6 @@ I checked whether my final model performs worse for some recipes than for others
 - **Test statistic:** The difference in precision, short minus long.
 - **Significance level:** 0.05.
 
-I chose short versus long recipes because cooking time is the theme of the whole project, so it's the natural group to check for unequal treatment.
+**Results:** The model's precision is about 0.571 for short recipes and around 0.558 for long ones, so the observed difference is roughly 0.012. I shuffled the `length` labels 500 times and recomputed the difference in precision each time. The p-value, the share of shuffled differences at least as large as the observed one, is 0.226.
 
-**Results.** The model's precision is about **0.571 for short recipes** and about **0.558 for long recipes**, so the observed difference is about **0.012**. I shuffled the short/long labels 500 times and recomputed the difference in precision each time. The p-value, the share of shuffled differences at least as large as the observed one, is **0.226**.
-
-**Conclusion.** The p-value of 0.226 is above the 0.05 significance level, so I fail to reject the null hypothesis. I did not find sufficient evidence that the model's precision is lower for long recipes than for short recipes. The gap I observed is small enough that random chance could easily produce one like it. This does not prove that the model is fair, and it only means this test did not detect a difference in precision.
+**Conclusion:** The p-value of 0.226 is above the 0.05 significance level, so I fail to reject the null hypothesis. I did not find sufficient evidence that the model's precision is lower for long recipes than for short recipes. This does not prove that the model is fair, and it only means this test did not detect a difference in precision.
