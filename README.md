@@ -10,9 +10,9 @@ This project uses two datasets of recipes and reviews posted on Food.com. The fi
 
 **The question this project is centered around: What is the relationship between the cooking time and the average rating of recipes?** In particular, do short recipes (30 minutes or less) receive higher ratings than long recipes (longer than 30 minutes)?
 
-**Why this matters.** When you're deciding what to cook tonight, you're usually trading time against how good you expect the result to be, and a recipe's star rating is one of the main signals you have. This project asks whether that trade-off shows up in the ratings: do the recipes that take longer to make earn better scores, or do short recipes hold their own? The answer matters to home cooks deciding what is worth the effort, and to recipe sites deciding what to recommend. The data is large and real, with ratings that pile up at the top of the scale and many recipes that have few or no ratings, which makes the question harder than it looks. In this data, short recipes are rated slightly higher on average than long ones, so the trade-off doesn't show up in the ratings, though the difference is small and other differences between short and long recipes may play a part.
+**Why this matters:** When you're deciding what to cook tonight, you're usually trading time against how good you expect the result to be, and a recipe's star rating is one of the main signals you have. This project asks whether that trade-off shows up in the ratings: do the recipes that take longer to make earn better scores, or do short recipes hold their own? The answer matters to home cooks deciding what is worth the effort, and to recipe sites deciding what to recommend. In this data, short recipes are rated slightly higher on average than long ones, so the trade-off doesn't show up in the ratings, though the difference is small and other differences between short and long recipes may play a part.
 
-**The relevant columns**:
+**Relevant columns**:
 
 | Column | Description |
 |:--|:--|
@@ -22,7 +22,7 @@ This project uses two datasets of recipes and reviews posted on Food.com. The fi
 | `n_ingredients` | Number of ingredients in the recipe |
 | `calories`, `total_fat`, `sugar`, `sodium`, `protein`, `saturated_fat`, `carbs` | Nutrition information, which I split out of the original `nutrition` column. `calories` is a raw amount, and the others are percent of daily value |
 | `submitted` | The date the recipe was posted (I use its year in the prediction model) |
-| `rating` (reviews file) | The star rating from one review. A 0 means the reviewer gave no rating, so I treated it as missing |
+| `rating` | The star rating from one review. A 0 means the reviewer gave no rating, so I treated it as missing |
 
 ## Data Cleaning and Exploratory Data Analysis
 
