@@ -38,7 +38,7 @@ Here is how I cleaned the data:
 6. I created a new column called `time_group`, which labels a recipe "short" if it takes 30 minutes or less and "long" otherwise. The cutoff is close to the median cooking time (35 minutes), so the two groups are similar in size (37,312 for short recipes and 46,470 for long).
 7. I decided to keep very long recipes. The `minutes` column includes waiting time such as fermenting, and I checked that the longest recipes actually take days or weeks, so I treated them as real. I only cut the axis at 750 minutes in some plots for readability.
 
-Here are the first few rows of the cleaned DataFrame (selected columns shown):
+Here are the first few rows of the cleaned DataFrame (not all columns shown):
 
 | name                                 |   minutes |   n_steps |   n_ingredients |   calories |   avg_rating |
 |:-------------------------------------|----------:|----------:|----------------:|-----------:|-------------:|
@@ -92,14 +92,14 @@ The rating distributions of short and long recipes look very similar, with a lar
 
 ### Interesting Aggregates
 
-Here are the median values of a few recipe columns for short (30 minutes or less) and long recipes:
+Here are the median values of a few recipe columns for short and long recipes:
 
 | time_group   |   calories |   minutes |   n_ingredients |   n_steps |
 |:-------------|-----------:|----------:|----------------:|----------:|
 | long         |      355.9 |        60 |              10 |        11 |
 | short        |      245.7 |        20 |               7 |         7 |
 
-Compared with long recipes, short recipes have a lower median number of steps (7 vs. 11), fewer ingredients (7 vs. 10), and fewer calories (about 245.7 vs. 355.9). This suggests that short and long recipes are different kinds of dishes, so any difference in their ratings may partly reflect those differences and not cooking time itself.
+Compared with long recipes, short recipes have a lower median number of steps (7 vs. 11), fewer ingredients (7 vs. 10), and fewer calories (245.7 vs. 355.9). This suggests that short and long recipes naturally contain different kinds of dishes, so any discrepencies in their ratings may partly reflect those differences and not cooking time itself.
 
 ## Assessment of Missingness
 
